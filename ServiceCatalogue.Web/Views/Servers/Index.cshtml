@@ -1,0 +1,252 @@
+﻿@model ServiceCatalogue.Web.Models.Dtos.ServerDtos.VMServers
+@{
+    ViewData["Title"] = "Servers";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // Add server-side permission flags to avoid flicker
+    var permsDyn = ViewBag.PagePermissions as dynamic;
+    bool canCreate = permsDyn?.CanCreate ?? false;
+    bool canEdit = permsDyn?.CanEdit ?? false;
+    bool canDelete = permsDyn?.CanDelete ?? false;
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-table">
+            <div class="card-header">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center">
+                            <div class="me-2">
+                                <select class="displayCount form-select form-control-sm">
+                                    <option value="15" selected>15</option>
+                                    <option value="30">30</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                </select>
+                            </div>
+                            <div class="me-2">
+                                <button type="button" class="btn btn-outline-primary btn-md rounded" id="searchToggleBtn" title="Toggle Search Panel">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex justify-content-end">
+                            <div class="doc-badge me-3">Total Servers <span class="ms-1">0</span></div>
+                            @if (canCreate)
+                            {
+                                <a href="#" data-bs-toggle="modal" data-bs-target="#addservers"
+                                   class="btn btn-primary btn-add" data-rendered-server-side="true">
+                                    <i class="feather-plus-square me-1"></i> Add New
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="tabledisplaydata">
+                    <!-- Table data will be loaded via JS -->
+                </div>
+            </div>
+            <div class="card-footer">
+                <div class="row">
+                    <div class="col-sm-12 col-md-5">
+                        <div id="tablepaginationinfo" class="dataTables_info">
+                            <div class="text-nowrap">
+                                Page <span id="pagenumber">1</span> of <span id="totalPagenumber">1</span>
+                                <input type="hidden" id="hfPagenumber" value="1">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 col-md-7">
+                        <div id="tablepagination" class="dataTables_paginate paging_simple_numbers">
+                            <div class="pagination">
+                                <button class="btn btn-sm btn-outline-primary me-1" id="btnPrevious" disabled>Previous</button>
+                                <div class="d-flex align-items-center mx-1">
+                                    <div class="input-group">
+                                        <input type="number" class="form-control form-control-sm" id="moveTo" min="1" style="width: 60px;">
+                                        <button class="btn btn-sm btn-primary" id="btnMoveTo" disabled>Go</button>
+                                    </div>
+                                </div>
+                                <button class="btn btn-sm btn-outline-primary ms-1" id="btnNext" disabled>Next</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Server Modal -->
+<div id="addservers" class="modal custom-modal fade" role="dialog">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <div class="form-header modal-header-title text-start mb-0">
+                    <h3 class="mb-0">Add Server</h3>
+                </div>
+                <button type="button" class="close-btn" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="feather-x-circle"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="addServerForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="ServerName"></label>
+                                <input asp-for="ServerName" class="form-control" placeholder="Enter Server Name" />
+                                <span asp-validation-for="ServerName" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="ServerIP"></label>
+                                <input asp-for="ServerIP" class="form-control" placeholder="Enter IP Address" />
+                                <span asp-validation-for="ServerIP" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="SelectedOSId"></label>
+                                <select asp-for="SelectedOSId" asp-items="Model.OSOptions" class="form-control">
+                                    <option value="">-- Select OS --</option>
+                                </select>
+                                <span asp-validation-for="SelectedOSId" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="SelectedServerZoneId"></label>
+                                <select asp-for="SelectedServerZoneId" asp-items="Model.ServerZoneOptions" class="form-control">
+                                    <option value="">-- Select ServerZone --</option>
+                                </select>
+                                <span asp-validation-for="SelectedServerZoneId" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="SelectedOSVersionId"></label>
+                                <select asp-for="SelectedOSVersionId" asp-items="Model.OSVersionOptions" class="form-control">
+                                    <option value="">-- Select OS Version --</option>
+                                </select>
+                                <span asp-validation-for="SelectedOSVersionId" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="SelectedEnvId"></label>
+                                <select asp-for="SelectedEnvId" asp-items="Model.EnvOptions" class="form-control">
+                                    <option value="">-- Select Environment --</option>
+                                </select>
+                                <span asp-validation-for="SelectedEnvId" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="SelectedServerTypeId"></label>
+                                <select asp-for="SelectedServerTypeId" asp-items="Model.ServerTypeOptions" class="form-control">
+                                    <option value="">-- Select Server Type --</option>
+                                </select>
+                                <span asp-validation-for="SelectedServerTypeId" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="SelectedOwnerId"></label>
+                                <select asp-for="SelectedOwnerId" asp-items="Model.OwnerOptions" class="form-control">
+                                    <option value="">-- Select Server Owner --</option>
+                                </select>
+                                <span asp-validation-for="SelectedOwnerId" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="IsActive"></label>
+                                <select asp-for="IsActive" class="form-control">
+                                    <option value="1">Active</option>
+                                    <option value="0">Inactive</option>
+                                </select>
+                                <span asp-validation-for="IsActive" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label asp-for="Description"></label>
+                                <textarea asp-for="Description" class="form-control" placeholder="Enter the Description"></textarea>
+                                <span asp-validation-for="Description" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="d-flex justify-content-center gap-2">
+                                <button type="button" class="btn btn-danger btn-cancel" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-primary" id="btnSave"><i class="feather-save"></i><span> Save</span></button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Info Modal -->
+<div class="modal custom-modal fade" id="infoModal" role="dialog">
+    <div class="modal-dialog modal-dialog-centered modal-md">
+        <div class="modal-content">
+            <div class="modal-header border-0 justify-content-center pb-0">
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="feather-x-circle"></i>
+                </button>
+            </div>
+            <div class="modal-body delete-wrap text-center">
+                <!-- Info dialog content will be injected -->
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Initialize global variables for server lookups
+        window.osNames = @Html.Raw(Json.Serialize(Model?.OSOptions?.ToDictionary(s => s.Value, s => s.Text) ?? new Dictionary<string, string>()));
+        window.osVersionNames = @Html.Raw(Json.Serialize(Model?.OSVersionOptions?.ToDictionary(s => s.Value, s => s.Text) ?? new Dictionary<string, string>()));
+        window.envNames = @Html.Raw(Json.Serialize(Model?.EnvOptions?.ToDictionary(s => s.Value, s => s.Text) ?? new Dictionary<string, string>()));
+        window.serverTypeNames = @Html.Raw(Json.Serialize(Model?.ServerTypeOptions?.ToDictionary(s => s.Value, s => s.Text) ?? new Dictionary<string, string>()));
+        window.ownerNames = @Html.Raw(Json.Serialize(Model?.OwnerOptions?.ToDictionary(s => s.Value, s => s.Text) ?? new Dictionary<string, string>()));
+        window.zoneNames = @Html.Raw(Json.Serialize(Model?.ServerZoneOptions?.ToDictionary(s => s.Value, s => s.Text) ?? new Dictionary<string, string>()));
+
+        // Ensure they're objects even if the serialization fails
+        if (typeof window.osNames !== 'object' || window.osNames === null) {
+            window.osNames = {};
+        }
+        if (typeof window.osVersionNames !== 'object' || window.osVersionNames === null) {
+            window.osVersionNames = {};
+        }
+        if (typeof window.envNames !== 'object' || window.envNames === null) {
+            window.envNames = {};
+        }
+        if (typeof window.serverTypeNames !== 'object' || window.serverTypeNames === null) {
+            window.serverTypeNames = {};
+        }
+        if (typeof window.ownerNames !== 'object' || window.ownerNames === null) {
+            window.ownerNames = {};
+        }
+        if (typeof window.zoneNames !== 'object' || window.zoneNames === null) {
+            window.zoneNames = {};
+        }
+
+        // Expose page permissions to client for table rendering (no jQuery/CSS switching later)
+        window.pagePermissions = {
+            canCreate: @canCreate.ToString().ToLower(),
+            canEdit: @canEdit.ToString().ToLower(),
+            canDelete: @canDelete.ToString().ToLower()
+        };
+    </script>
+    <script src="~/js/appscripts/servers/servers.js" asp-append-version="true"></script>
+}

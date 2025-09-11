@@ -1,0 +1,287 @@
+@inject ServiceCatalogue.Web.Services.IPermissionService PermissionService;
+@inject ServiceCatalogue.Web.Services.PageService PageService;
+@inject ServiceCatalogue.Web.Services.ApiService ApiService;
+@{
+    var userTypeId = Context.Session.GetString("UserRole");
+    // Support both key variants for User ID
+    var userIdStr = Context.Session.GetString("UserID") ?? Context.Session.GetString("UserId");
+    var userTypeIdInt = int.TryParse(userTypeId, out var parsedUserTypeId) ? parsedUserTypeId : 0;
+    var userIdInt = int.TryParse(userIdStr, out var parsedUserId) ? parsedUserId : 0;
+
+    // Fetch all pages from database dynamically
+    var allPages = await PageService.GetAllPagesAsync();
+    var pagesList = allPages?.ToList() ?? new List<ServiceCatalogue.Business.Dtos.PageDtos.PageReadDto>();
+    
+    // Use database columns to organize menu structure
+    // Main Menu Items: IsMainMenu = true, ParentPageId = null, ordered by DisplayOrder
+    var mainMenuItems = pagesList
+        .Where(p => p.IsMainMenu && !p.ParentPageId.HasValue && p.IsActive)
+        .OrderBy(p => p.DisplayOrder)
+        .Select(page => new
+        {
+            Name = page.PageName,
+            Controller = page.Controller,
+            Action = page.Action,
+            Icon = !string.IsNullOrEmpty(page.IconClass) ? page.IconClass : GetDefaultIcon(page.PageName),
+            IsMainMenu = page.IsMainMenu,
+            PageId = page.Id,
+            RequiresPermission = page.PageName != "Dashboard",
+            DisplayOrder = page.DisplayOrder,
+            ParentPageId = page.ParentPageId
+        }).ToList();
+    
+    // Settings Menu Items: IsMainMenu = false, ParentPageId = null, ordered by DisplayOrder  
+    var settingsMenuItems = pagesList
+        .Where(p => !p.IsMainMenu && !p.ParentPageId.HasValue && p.IsActive)
+        .OrderBy(p => p.DisplayOrder)
+        .Select(page => new
+        {
+            Name = page.PageName,
+            Controller = page.Controller,
+            Action = page.Action,
+            Icon = !string.IsNullOrEmpty(page.IconClass) ? page.IconClass : GetDefaultIcon(page.PageName),
+            IsMainMenu = page.IsMainMenu,
+            PageId = page.Id,
+            RequiresPermission = true,
+            DisplayOrder = page.DisplayOrder,
+            ParentPageId = page.ParentPageId
+        }).ToList();
+    
+    // Sub-menu items: ParentPageId has value, ordered by DisplayOrder
+    var allSubMenuItems = pagesList
+        .Where(p => p.ParentPageId.HasValue && p.IsActive)
+        .OrderBy(p => p.DisplayOrder)
+        .Select(page => new
+        {
+            Name = page.PageName,
+            Controller = page.Controller,
+            Action = page.Action,
+            Icon = !string.IsNullOrEmpty(page.IconClass) ? page.IconClass : "feather-file",
+            PageId = page.Id,
+            RequiresPermission = true,
+            ParentPageId = page.ParentPageId,
+            DisplayOrder = page.DisplayOrder
+        }).ToList();
+    
+    // Group sub-menu items by their parent page (from database ParentPageId)
+    // Server Ref Data: Children of Servers page (PageId = 27)
+    //var serverSubMenuItems = allSubMenuItems.Where(x => x.ParentPageId == 27).ToList();
+    var serverSubMenuItems = allSubMenuItems
+        .Where(x => x.ParentPageId == pagesList.FirstOrDefault(p => p.Controller == "Servers")?.Id)
+        .ToList();
+    
+    // App Ref Data: Children of Applications page (PageId = 28) 
+    //var appSubMenuItems = allSubMenuItems.Where(x => x.ParentPageId == 28).ToList();
+    var appSubMenuItems = allSubMenuItems
+        .Where(x => x.ParentPageId == pagesList.FirstOrDefault(p => p.Controller == "Applications")?.Id)
+        .ToList();
+    
+    // DB Ref Data: Children of any DB-related page
+    // var dbSubMenuItems = allSubMenuItems.Where(x => 
+    //     x.ParentPageId == 29 || // Databases page
+    //     x.ParentPageId == 44 || // DB Objects page  
+    //     x.Name.Contains("DB Object")).ToList();
+
+    var dbSubMenuItems = allSubMenuItems
+        .Where(x => x.ParentPageId == pagesList.FirstOrDefault(p => p.Controller == "DBObjects")?.Id)
+        .ToList();
+    
+    // User Ref Data: Children of User Management page (PageId = 34) or standalone User Types with parent
+    // var userSubMenuItems = allSubMenuItems.Where(x => 
+    //     x.ParentPageId == 34 || // User Management page
+    //     (x.Name == "User Types" && x.ParentPageId.HasValue)).ToList();
+    
+    var userSubMenuItems = allSubMenuItems
+        .Where(x => x.ParentPageId == pagesList.FirstOrDefault(p => p.Controller == "Users")?.Id)
+        .ToList();
+
+
+    // Helper function for default icons
+    string GetDefaultIcon(string pageName)
+    {
+        return pageName switch
+        {
+            "Dashboard" => "feather-home",
+            "Servers" => "feather-server", 
+            "Applications" => "feather-grid",
+            "Databases" => "feather-database",
+            "Domains" => "feather-globe",
+            "Accounts" => "feather-lock",
+            "DB Objects" => "feather-align-left",
+            "API Endpoints" => "feather-code",
+            "Configuration Settings" => "feather-edit",
+            "Email Settings" => "feather-mail",
+            "User Management" => "feather-user",
+            "User Types" => "feather-users", 
+            "Page Management" => "feather-file-text",
+            _ => "feather-file"
+        };
+    }
+
+    // Helper function to check permissions via API - MAINTAINS Super Admin/Admin automatic access
+    bool HasViewPermission(int pageId, bool requiresPermission)
+    {
+        if (!requiresPermission) return true; // Dashboard and other non-restricted pages
+
+        // Super Admin (1) and Admin (2) should always have access to all pages
+        // if (userTypeIdInt == 1 || userTypeIdInt == 2)
+        // {
+        //     return true;
+        // }
+        if (userTypeIdInt == 1)
+        {
+            return true;
+        }
+
+        try
+        {
+            // CHANGED: Use "sidebar" permission type to check record existence only
+            // This calls api/UserPagePermissions/check-permission?permissionType=sidebar
+            var hasPermission = PermissionService.HasPermissionAsync(userIdInt > 0 ? userIdInt : null, userTypeIdInt, pageId, "sidebar").GetAwaiter().GetResult();
+            Console.WriteLine($"SIDEBAR Permission Check: UserId={userIdInt}, UserTypeId={userTypeIdInt}, PageId={pageId}, HasSidebarPermission={hasPermission}");
+            return hasPermission;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Sidebar Permission API Error for PageId {pageId}: {ex.Message}");
+            // If API fails, deny access for security (except Super Admin/Admin who already returned true)
+            return false;
+        }
+    }
+
+    // Filter menu items based on API permissions (uses database DisplayOrder)
+    var visibleMainMenuItems = mainMenuItems.Where(item => HasViewPermission(item.PageId, item.RequiresPermission)).ToList();
+    var visibleSettingsMenuItems = settingsMenuItems.Where(item => HasViewPermission(item.PageId, item.RequiresPermission)).ToList();
+    
+    // Filter sub-menu items
+    var visibleServerSubItems = serverSubMenuItems.Where(x => HasViewPermission(x.PageId, x.RequiresPermission)).ToList();
+    var visibleAppSubItems = appSubMenuItems.Where(x => HasViewPermission(x.PageId, x.RequiresPermission)).ToList();
+    var visibleDbSubItems = dbSubMenuItems.Where(x => HasViewPermission(x.PageId, x.RequiresPermission)).ToList();
+    var visibleUserSubItems = userSubMenuItems.Where(x => HasViewPermission(x.PageId, x.RequiresPermission)).ToList();
+    
+    // Debug output for user 43333
+    // if (userIdInt == 43333)
+    // {
+    //     Console.WriteLine($"=== DEBUG FOR USER 43333 ===");
+    //     Console.WriteLine($"UserTypeId: {userTypeIdInt}");
+    //     Console.WriteLine($"Total Main Menu Items: {mainMenuItems.Count}");
+    //     Console.WriteLine($"Visible Main Menu Items: {visibleMainMenuItems.Count}");
+    //     foreach (var item in mainMenuItems)
+    //     {
+    //         var hasAccess = HasViewPermission(item.PageId, item.RequiresPermission);
+    //         Console.WriteLine($"  {item.Name} (PageId: {item.PageId}) - Access: {hasAccess}");
+    //     }
+    //     Console.WriteLine($"Total Settings Items: {settingsMenuItems.Count}");
+    //     Console.WriteLine($"Visible Settings Items: {visibleSettingsMenuItems.Count}");
+    //     Console.WriteLine($"=== END DEBUG ===");
+    // }
+}
+
+<!-- Main Menu Items (ordered by database DisplayOrder where IsMainMenu = true) -->
+@foreach (var item in visibleMainMenuItems)
+{
+    if (item.Name == "Dashboard")
+    {
+        <!-- Dashboard (always visible, active state) -->
+        <li class="active">
+            <a asp-controller="@item.Controller" asp-action="@item.Action">
+                <i class="@item.Icon"></i> <span>@item.Name</span>
+            </a>
+        </li>
+    }
+    else
+    {
+        <!-- Regular main menu items -->
+        <li>
+            <a asp-controller="@item.Controller" asp-action="@item.Action">
+                <i class="@item.Icon"></i> <span>@item.Name</span>
+            </a>
+        </li>
+    }
+}
+
+<!-- Settings Section (only if there are visible settings items or sub-menu items) -->
+@if (visibleSettingsMenuItems.Any() ||
+     visibleServerSubItems.Any() ||
+     visibleAppSubItems.Any() ||
+     visibleDbSubItems.Any() ||
+     visibleUserSubItems.Any())
+{
+    <li class="menu-title">
+        <span>Settings</span>
+    </li>
+
+    <!-- Settings Menu Items (ordered by database DisplayOrder where IsMainMenu = false) -->
+    foreach (var item in visibleSettingsMenuItems)
+    {
+        <li>
+            <a asp-controller="@item.Controller" asp-action="@item.Action">
+                <i class="@item.Icon"></i> <span>@item.Name</span>
+            </a>
+        </li>
+    }
+
+    <!-- Server Ref Data Submenu (6 pages as shown in your image) -->
+    if (visibleServerSubItems.Any())
+    {
+        <li class="submenu">
+            <a href="#">
+                <i class="feather-hard-drive"></i> <span>Server Ref Data</span> <span class="menu-arrow"></span>
+            </a>
+            <ul>
+                @foreach (var subItem in visibleServerSubItems)
+                {
+                    <li><a asp-controller="@subItem.Controller" asp-action="@subItem.Action"><span>@subItem.Name</span></a></li>
+                }
+            </ul>
+        </li>
+    }
+
+    <!-- App Ref Data Submenu (Application Types page) -->
+    if (visibleAppSubItems.Any())
+    {
+        <li class="submenu">
+            <a href="#">
+                <i class="feather-folder"></i> <span>App Ref Data</span> <span class="menu-arrow"></span>
+            </a>
+            <ul>
+                @foreach (var subItem in visibleAppSubItems)
+                {
+                    <li><a asp-controller="@subItem.Controller" asp-action="@subItem.Action"><span>@subItem.Name</span></a></li>
+                }
+            </ul>
+        </li>
+    }
+
+    <!-- DB Ref Data Submenu (DB Object Types page) -->
+    if (visibleDbSubItems.Any())
+    {
+        <li class="submenu">
+            <a href="#">
+                <i class="feather-list"></i> <span>DB Ref Data</span> <span class="menu-arrow"></span>
+            </a>
+            <ul>
+                @foreach (var subItem in visibleDbSubItems)
+                {
+                    <li><a asp-controller="@subItem.Controller" asp-action="@subItem.Action"><span>@subItem.Name</span></a></li>
+                }
+            </ul>
+        </li>
+    }
+
+    <!-- User Ref Data Submenu (User Types page) -->
+    if (visibleUserSubItems.Any())
+    {
+        <li class="submenu">
+            <a href="#">
+                <i class="feather-users"></i> <span>User Ref Data</span> <span class="menu-arrow"></span>
+            </a>
+            <ul>
+                @foreach (var subItem in visibleUserSubItems)
+                {
+                    <li><a asp-controller="@subItem.Controller" asp-action="@subItem.Action"><span>@subItem.Name</span></a></li>
+                }
+            </ul>
+        </li>
+    }
+}

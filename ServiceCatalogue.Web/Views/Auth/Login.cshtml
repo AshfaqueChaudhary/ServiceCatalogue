@@ -1,0 +1,177 @@
+﻿@model ServiceCatalogue.Web.Models.Dtos.Auth.LoginRequestDto
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Login";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+    <title>Login - ServiceCatalogue</title>
+
+    <!-- Favicon -->
+    <link rel="shortcut icon" href="~/assets/img/4.png">
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="~/assets/css/bootstrap.min.css">
+
+    <!-- Fontawesome CSS -->
+    <link rel="stylesheet" href="~/assets/plugins/fontawesome/css/fontawesome.min.css">
+    <link rel="stylesheet" href="~/assets/plugins/fontawesome/css/all.min.css">
+
+    <!-- Feathericon CSS -->
+    <link rel="stylesheet" href="~/assets/css/feather.css">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="~/assets/css/style.css">
+
+    <style>
+        /* Custom styles for password input */
+        .pass-group {
+            position: relative;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #999;
+        }
+
+        /* Login image replacement with icon */
+
+
+        /* User icon in input replacement */
+        .form-addons {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+        }
+
+        .validation-summary-errors ul {
+            padding-left: 0;
+            margin-bottom: 0;
+            list-style-type: none;
+        }
+
+        /* Match alignment with form elements */
+        .validation-summary-errors li {
+            color: #dc3545;
+            padding: 0;
+        }
+
+        /* Add some space between the validation summary and form elements */
+        .validation-summary-container {
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body class="account-page">
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+        <div class="account-content">
+            <div class="login-wrapper">
+                <div class="login-content">
+                    <div class="login-userset">
+                        <div class="login-logo logo-normal">
+                            <img src="~/assets/img/2.png" alt="Logo">
+                        </div>
+                        <div class="login-userheading mt-4">
+                            <h3>Please login to your account</h3>
+                        </div>
+                        
+                        <form asp-action="Login" method="post">
+                            <div class="form-login mt-5">
+                                <label>Username</label>
+                                <div class="form-addons">
+                                    <input asp-for="UserName" type="text" placeholder="Enter your username" class="form-control">
+                                    <i class="fas fa-user input-icon"></i>
+                                </div>
+                                <span asp-validation-for="UserName" class="text-danger"></span>
+                            </div>
+                            <div class="form-login">
+                                <label>Password</label>
+                                <div class="pass-group">
+                                    <input asp-for="Password" type="password" class="pass-input form-control" placeholder="Enter your password">
+                                    <span class="fas toggle-password fa-eye-slash"></span>
+                                </div>
+                                <span asp-validation-for="Password" class="text-danger"></span>
+                            </div>
+                            <div asp-validation-summary="All" class="text-danger"></div>
+                            <div class="form-login mt-3">
+                                <button class="btn btn-primary btn-login w-100" type="submit">Sign In</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- /Main Wrapper -->
+    <!-- jQuery -->
+    <script src="~/assets/js/jquery-3.6.0.min.js"></script>
+
+    <!-- Feather Icon JS -->
+    <script src="~/assets/js/feather.min.js"></script>
+
+    <!-- Bootstrap Core JS -->
+    <script src="~/assets/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom JS -->
+    <script src="~/assets/js/script.js"></script>
+
+    @* <script>
+        $(document).ready(function() {
+            $('.toggle-password').click(function() {
+                $(this).toggleClass('fa-eye fa-eye-slash');
+                var input = $('.pass-input');
+                if (input.attr('type') == 'password') {
+                    input.attr('type', 'text');
+                } else {
+                    input.attr('type', 'password');
+                }
+            });
+        });
+    </script> *@
+    <script>
+        $(document).ready(function() {
+            // Remove any existing click handlers first to avoid duplicates
+            $(document).off('click', '.toggle-password');
+
+            // Add a direct click handler to the specific toggle-password element in this page
+            $('.toggle-password').on('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                // Toggle the icon classes
+                $(this).toggleClass("fa-eye fa-eye-slash");
+
+                // Find the closest password input and toggle its type
+                var input = $(this).closest('.pass-group').find('.pass-input');
+
+                // Toggle the input type between password and text
+                if (input.attr("type") === "password") {
+                    input.attr("type", "text");
+                } else {
+                    input.attr("type", "password");
+                }
+
+                return false;
+            });
+        });
+    </script>
+</body>
+</html>
+

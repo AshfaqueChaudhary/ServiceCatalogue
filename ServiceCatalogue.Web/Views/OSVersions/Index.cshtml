@@ -1,0 +1,158 @@
+﻿@{
+    ViewData["Title"] = "OS Versions";
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-table">
+            <div class="card-header">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center">
+                            <div class="me-2">
+                                <select class="displayCount form-select form-control-sm">
+                                    <option value="15" selected>15</option>
+                                    <option value="20">30</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                </select>
+                            </div>
+                            <div id="tableSearch" class="me-2">
+                                <!-- Table search will be injected by JS -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex justify-content-end">
+                            <div class="doc-badge me-3">Total OS Versions <span class="ms-1">0</span></div>
+                            <a href="#" data-bs-toggle="modal" data-bs-target="#addosversions"
+                               class="btn btn-primary btn-add">
+                                <i class="feather-plus-square me-1"></i> Add New
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="tabledisplaydata">
+                    <!-- Table data will be loaded via JS -->
+                </div>
+            </div>
+            <div class="card-footer">
+                <div class="row">
+                    <div class="col-sm-12 col-md-5">
+                        <div id="tablepaginationinfo" class="dataTables_info">
+                            <div class="text-nowrap">
+                                Page <span id="pagenumber">1</span> of <span id="totalPagenumber">1</span>
+                                <input type="hidden" id="hfPagenumber" value="1">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 col-md-7">
+                        <div id="tablepagination" class="dataTables_paginate paging_simple_numbers">
+                            <div class="pagination">
+                                <button class="btn btn-sm btn-outline-primary me-1" id="btnPrevious" disabled>Previous</button>
+                                <div class="d-flex align-items-center mx-1">
+                                    <div class="input-group">
+                                        <input type="number" class="form-control form-control-sm" id="moveTo" min="1" style="width: 60px;">
+                                        <button class="btn btn-sm btn-primary" id="btnMoveTo" disabled>Go</button>
+                                    </div>
+                                </div>
+                                <button class="btn btn-sm btn-outline-primary ms-1" id="btnNext" disabled>Next</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* <div class="row">
+    <div class="col-sm-12">
+        <div class="card card-table">
+            <div class="card-body">
+                <div class="page-table-header mb-2">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <div class="doc-badge me-2">
+                                OS Names <span class="ms-1"></span>
+                            </div>
+                        </div>
+                        <div class="col-auto text-end float-end ms-auto download-grp">
+                            <div class="top-nav-search table-search-blk">
+                                <form>
+                                    <input type="text" class="form-control" placeholder="Search here" id="searchInput">
+                                    <button class="btn" type="submit"><i class="feather-search"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tabledisplaydata"></div>
+            </div>
+        </div>
+    </div>
+</div> *@
+
+
+<!-- Add OS Modal -->
+<div class="modal custom-modal fade" id="addosversions" role="dialog">
+    <div class="modal-dialog modal-dialog-centered modal-md">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <div class="form-header modal-header-title text-start mb-0">
+                    <h3 class="mb-0">Add OS Versions</h3>
+                </div>
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="feather-x-circle"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-lg-12 col-md-12">
+                        <form id="addOSversionForm">
+                            <div class="form-group">
+                                <label>OS Name</label>
+                                <input type="text" class="form-control" id="txtOSVersion" placeholder="Enter OS Name">
+                            </div>
+                            <div class="form-group">
+                                <label>Is Active</label>
+                                <select class="form-control" id="IsActive">
+                                    @* <option value="-1">-- Select Status --</option> *@
+                                    <option value="1">Active</option>
+                                    <option value="0">Inactive</option>
+                                </select>
+                            </div>
+                            <div class="form-group mb-0">
+                                <div class="text-center">
+                                    <button type="submit" class="btn btn-primary w-100 btn-save"><i class="feather-save"></i>Save</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End Add OS Modal -->
+<!-- Info Modal -->
+<div class="modal custom-modal fade" id="infoModal" role="dialog">
+    <div class="modal-dialog modal-dialog-centered modal-md">
+        <div class="modal-content">
+            <div class="modal-header border-0 justify-content-center pb-0">
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="feather-x-circle"></i>
+                </button>
+            </div>
+            <div class="modal-body delete-wrap text-center">
+                <!-- Content will be dynamically filled -->
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End Info Modal -->
+@section Scripts {
+    <script src="~/js/appscripts/servers/osversions.js" asp-append-version="true"></script>
+}

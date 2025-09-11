@@ -1,0 +1,403 @@
+﻿@{
+    ViewData["Title"] = "Access Denied";
+    Layout = null; // No layout - standalone page
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Feather Icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .error-container {
+            width: 100%;
+            max-width: 800px;
+            padding: 2rem;
+        }
+        
+        .error-content {
+            background: #fff;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        
+        
+        .error-content.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .error-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #dc3545, #fd7e14, #ffc107, #198754, #0d6efd, #6610f2, #d63384);
+        }
+        
+        .error-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 2rem;
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+            box-shadow: 0 10px 30px rgba(220, 53, 69, 0.3);
+            transition: transform 0.3s ease;
+        }
+        
+        .error-icon:hover {
+            transform: scale(1.05);
+        }
+        
+        .error-code {
+            font-size: 1.2rem;
+            color: #dc3545;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .error-title {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #212529;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+        }
+        
+        .user-info-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 2rem;
+            border-radius: 15px;
+            margin: 2rem 0;
+            border-left: 5px solid #007bff;
+            text-align: left;
+        }
+        
+        .user-info-card h6 {
+            color: #495057;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        
+        .user-detail {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .user-detail:last-child {
+            border-bottom: none;
+        }
+        
+        .user-detail .label {
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .user-detail .value {
+            color: #6c757d;
+            font-family: 'Courier New', monospace;
+            background: #ffffff;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .error-message {
+            color: #6c757d;
+            margin: 2rem 0;
+            line-height: 1.7;
+            font-size: 1.1rem;
+        }
+        
+        .reason-list {
+            background: #fff3cd;
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid #ffeaa7;
+            margin: 2rem 0;
+            text-align: left;
+        }
+        
+        .reason-list h6 {
+            color: #856404;
+            margin-bottom: 1rem;
+            font-weight: 700;
+            text-align: center;
+        }
+        
+        .reason-list ul {
+            color: #856404;
+            margin: 0;
+            padding-left: 1.5rem;
+        }
+        
+        .reason-list li {
+            margin-bottom: 0.75rem;
+            line-height: 1.6;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 3rem;
+        }
+        
+        .btn-enhanced {
+            padding: 1rem 2rem;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .btn-enhanced:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-decoration: none;
+        }
+        
+        .btn-primary.btn-enhanced {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+        }
+        
+        .btn-secondary.btn-enhanced {
+            background: linear-gradient(135deg, #6c757d, #495057);
+            color: white;
+        }
+        
+        .btn-outline-danger.btn-enhanced {
+            background: transparent;
+            color: #dc3545;
+            border: 2px solid #dc3545;
+        }
+        
+        .btn-outline-danger.btn-enhanced:hover {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .contact-info {
+            margin-top: 3rem;
+            padding: 2rem;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .contact-info small {
+            color: #6c757d;
+            line-height: 1.6;
+        }
+        
+        /* Mobile responsive styles using screen size detection */
+        
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <div class="error-content" id="errorContent">
+            <div class="error-icon">
+                <i data-feather="shield-off"></i>
+            </div>
+            
+            <div class="error-code">Error 403 - Forbidden</div>
+            <h1 class="error-title">Access Denied</h1>
+            
+            <div class="user-info-card">
+                <h6><i data-feather="user" style="width: 20px; height: 20px; margin-right: 0.5rem;"></i>Current Session Information</h6>
+                <div class="user-detail">
+                    <span class="label">User:</span>
+                    <span class="value">@(ViewBag.UserName ?? "Unknown")</span>
+                </div>
+                <div class="user-detail">
+                    <span class="label">Role:</span>
+                    <span class="value">@(ViewBag.UserTypeName ?? $"User Type {ViewBag.UserRole}")</span>
+                </div>
+                <div class="user-detail">
+                    <span class="label">User ID:</span>
+                    <span class="value">@(ViewBag.UserId ?? "N/A")</span>
+                </div>
+                <div class="user-detail">
+                    <span class="label">Session:</span>
+                    <span class="value">@DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")</span>
+                </div>
+            </div>
+            
+            <div class="error-message">
+                <strong>You don't have permission to access this resource.</strong>
+                <br>
+                The page or functionality you're trying to access requires specific permissions that haven't been granted to your account.
+            </div>
+            
+            <div class="reason-list">
+                <h6><i data-feather="info" style="width: 20px; height: 20px; margin-right: 0.5rem;"></i>Possible Reasons:</h6>
+                <ul>
+                    <li>Your user role doesn't have access to this functionality</li>
+                    <li>You need additional permissions assigned by an administrator</li>
+                    <li>The resource has been restricted for security reasons</li>
+                    <li>Your session may have insufficient privileges for this action</li>
+                </ul>
+            </div>
+            
+            <div class="action-buttons">
+                <a href="/" class="btn btn-primary btn-enhanced">
+                    <i data-feather="home" style="width: 18px; height: 18px;"></i>
+                    Dashboard
+                </a>
+                
+                <button type="button" class="btn btn-secondary btn-enhanced" onclick="history.back()">
+                    <i data-feather="arrow-left" style="width: 18px; height: 18px;"></i>
+                    Go Back
+                </button>
+                
+                <a href="/Auth/Logout" class="btn btn-outline-danger btn-enhanced">
+                    <i data-feather="log-out" style="width: 18px; height: 18px;"></i>
+                    Logout
+                </a>
+            </div>
+            
+            <div class="contact-info">
+                <small>
+                    <i data-feather="help-circle" style="width: 16px; height: 16px; margin-right: 0.5rem;"></i>
+                    <strong>Need Help?</strong><br>
+                    If you believe you should have access to this resource, please contact your system administrator 
+                    with the session information shown above.
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show the error content with animation
+            setTimeout(function() {
+                document.getElementById('errorContent').classList.add('show');
+            }, 100);
+            
+            // Add mobile responsive handling
+            function handleResize() {
+                const userDetails = document.querySelectorAll('.user-detail');
+                const actionButtons = document.querySelector('.action-buttons');
+                const errorContent = document.querySelector('.error-content');
+                const errorTitle = document.querySelector('.error-title');
+                
+                if (window.innerWidth <= 768) {
+                    // Mobile styles
+                    if (errorContent) {
+                        errorContent.style.margin = '1rem';
+                        errorContent.style.padding = '2rem 1.5rem';
+                    }
+                    if (errorTitle) {
+                        errorTitle.style.fontSize = '2rem';
+                    }
+                    if (actionButtons) {
+                        actionButtons.style.flexDirection = 'column';
+                        actionButtons.style.alignItems = 'stretch';
+                    }
+                    userDetails.forEach(function(detail) {
+                        detail.style.flexDirection = 'column';
+                        detail.style.alignItems = 'flex-start';
+                        detail.style.gap = '0.5rem';
+                    });
+                } else {
+                    // Desktop styles
+                    if (errorContent) {
+                        errorContent.style.margin = '';
+                        errorContent.style.padding = '3rem';
+                    }
+                    if (errorTitle) {
+                        errorTitle.style.fontSize = '3rem';
+                    }
+                    if (actionButtons) {
+                        actionButtons.style.flexDirection = 'row';
+                        actionButtons.style.alignItems = '';
+                    }
+                    userDetails.forEach(function(detail) {
+                        detail.style.flexDirection = 'row';
+                        detail.style.alignItems = 'center';
+                        detail.style.gap = '';
+                    });
+                }
+            }
+            
+            // Initial call and resize listener
+            handleResize();
+            window.addEventListener('resize', handleResize);
+            
+            // Initialize feather icons
+            if (typeof feather !== 'undefined') {
+                feather.replace();
+            }
+            
+            // Log unauthorized access attempt
+            console.warn('🚫 Unauthorized Access Attempt:', {
+                url: window.location.href,
+                referrer: document.referrer,
+                timestamp: new Date().toISOString(),
+                userAgent: navigator.userAgent,
+                userId: '@ViewBag.UserId',
+                userRole: '@ViewBag.UserRole'
+            });
+            
+            // Auto-hide any loading elements
+            var loadingElements = document.querySelectorAll('.loading, .spinner-border, .loader');
+            loadingElements.forEach(function(element) {
+                element.style.display = 'none';
+            });
+        });
+    </script>
+</body>
+</html>

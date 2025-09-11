@@ -1,0 +1,276 @@
+﻿@model ServiceCatalogue.Web.Models.Dtos.Configuration.ConfigurationVM
+
+@{
+    ViewData["Title"] = "Configuration Settings";
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-table">
+            <div class="card-header">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center">
+                            <div class="me-2">
+                                <select class="displayCount form-select form-control-sm">
+                                    <option value="15" selected>15</option>
+                                    <option value="30">30</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                </select>
+                            </div>
+                            <div class="me-2">
+                                <button type="button" class="btn btn-outline-primary btn-md rounded" id="searchToggleBtn" title="Toggle Search Panel">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex justify-content-end">
+                            <div class="doc-badge me-3">Total Configurations <span class="ms-1">0</span></div>
+                            <a href="#" data-bs-toggle="modal" data-bs-target="#addconfiguration"
+                               class="btn btn-primary btn-add">
+                                <i class="feather-plus-square me-1"></i> Add New
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="tabledisplaydata">
+                    <!-- Table data will be loaded via JS -->
+                </div>
+            </div>
+            <div class="card-footer">
+                <div class="row">
+                    <div class="col-sm-12 col-md-5">
+                        <div id="tablepaginationinfo" class="dataTables_info">
+                            <div class="text-nowrap">
+                                Page <span id="pagenumber">1</span> of <span id="totalPagenumber">1</span>
+                                <input type="hidden" id="hfPagenumber" value="1">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 col-md-7">
+                        <div id="tablepagination" class="dataTables_paginate paging_simple_numbers">
+                            <div class="pagination">
+                                <button class="btn btn-sm btn-outline-primary me-1" id="btnPrevious" disabled>Previous</button>
+                                <div class="d-flex align-items-center mx-1">
+                                    <div class="input-group">
+                                        <input type="number" class="form-control form-control-sm" id="moveTo" min="1" style="width: 60px;">
+                                        <button class="btn btn-sm btn-primary" id="btnMoveTo" disabled>Go</button>
+                                    </div>
+                                </div>
+                                <button class="btn btn-sm btn-outline-primary ms-1" id="btnNext" disabled>Next</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Configuration Modal -->
+<div class="modal custom-modal fade" id="addconfiguration" role="dialog">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <div class="form-header modal-header-title text-start mb-0">
+                    <h3 class="mb-0">Add Configuration</h3>
+                </div>
+                <button type="button" class="close-btn" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="feather-x-circle"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-lg-12 col-md-12">
+                        <form id="addConfigurationForm">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Configuration Name</label>
+                                        <input type="text" class="form-control" id="txtConfigName" placeholder="Enter Configuration Name">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Sender Email ID</label>
+                                        <input type="text" class="form-control" id="txtSenderEmail" placeholder="Enter Sender Email ID">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Account Name</label>
+                                        <select class="form-control" id="SelectedAccountId">
+                                            @* <option value="-1">Select Account</option> *@
+                                            @foreach (var account in Model.AccountOptions)
+                                            {
+                                                <option value="@account.Value">@account.Text</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Application Name</label>
+                                        <select class="form-control" id="SelectedApplicationId">
+                                            @* <option value="-1">Select Application</option> *@
+                                            @foreach (var app in Model.AppOptions)
+                                            {
+                                                <option value="@app.Value">@app.Text</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>SMTP Server</label>
+                                        <input type="text" class="form-control" id="txtSMTPServer" placeholder="Enter SMTP Server">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>SMTP Port</label>
+                                        <input type="text" class="form-control" id="txtSMTPPort" placeholder="Enter SMTP Port">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>To Email ID</label>
+                                        <input type="text" class="form-control" id="txtToEmail" placeholder="Enter To Email ID">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>CC Email ID</label>
+                                        <input type="text" class="form-control" id="txtCCEmail" placeholder="Enter CC Email ID">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Target Start Time</label>
+                                        <input type="time" class="form-control" id="TargetStartTime" placeholder="Select Target Start Time">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Status</label>
+                                        <select class="form-control" id="IsActive">
+                                            @* <option value="-1">-- Select Status --</option> *@
+                                            @* <option value="-1" disabled>-- Select Status --</option> *@
+                                            <option value="1">Active</option>
+                                            <option value="0">Inactive</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Email Setting</label>
+                                        <select class="form-control" id="SelectEmailSettingID">
+                                            @if (Model.EmailOptions != null)
+                                            {
+                                                foreach (var EmailSetting in Model.EmailOptions)
+                                                {
+                                                    <option value="@EmailSetting.Value">@EmailSetting.Text</option>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <option value="">No EmailSetting available</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group mb-0">
+                                <div class="d-flex justify-content-center">
+                                    <button type="button" class="btn btn-danger btn-cancel me-2" data-bs-dismiss="modal"> <i class="feather-x"></i>Cancel</button>
+                                    <button type="submit" class="btn btn-primary" id="btnSave"><i class="feather-save"></i><span> Save</span></button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End Add Configuration Modal -->
+<!-- Info Modal -->
+<div class="modal custom-modal fade" id="infoModal" role="dialog">
+    <div class="modal-dialog modal-dialog-centered modal-md">
+        <div class="modal-content">
+            <div class="modal-header border-0 justify-content-center pb-0">
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="feather-x-circle"></i>
+                </button>
+            </div>
+            <div class="modal-body delete-wrap text-center">
+                <!-- Content will be dynamically filled -->
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End Info Modal -->
+@section Scripts {
+    <script>
+        // Initialize global variables with null safety
+        window.applicationNames = @Html.Raw(Json.Serialize(Model?.AppOptions?.ToDictionary(s => s.Value, s => s.Text) ?? new Dictionary<string, string>()));
+        window.accountNames = @Html.Raw(Json.Serialize(Model?.AccountOptions?.ToDictionary(s => s.Value, s => s.Text) ?? new Dictionary<string, string>()));
+        
+        // Ensure they're objects even if the serialization fails
+        if (typeof window.applicationNames !== 'object' || window.applicationNames === null) {
+            window.applicationNames = {};
+        }
+        if (typeof window.accountNames !== 'object' || window.accountNames === null) {
+            window.accountNames = {};
+        }
+        
+    </script>
+    <script src="~/js/appscripts/Configurations/configurations.js" asp-append-version="true"></script>
+    <style>
+        .details-control {
+            width: 95%;
+            margin: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            background-color: #f8f9fa;
+        }
+
+        tr.shown td {
+            background-color: #f1f8ff;
+        }
+
+        .childRow td {
+            border-top: none !important;
+        }
+
+        .config-details-table th {
+            width: 25%;
+        }
+
+        .expand-btn {
+            cursor: pointer;
+            color: #007bff;
+        }
+
+            .expand-btn:hover {
+                color: #0056b3;
+            }
+    </style>
+}
+

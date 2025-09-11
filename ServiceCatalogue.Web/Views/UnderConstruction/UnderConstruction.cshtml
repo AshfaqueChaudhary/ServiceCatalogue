@@ -1,0 +1,56 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "Under Construction";
+
+}
+
+@* <div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body text-center">
+                <div class="mb-4 mt-3">
+                    <i class="feather-hard-drive" style="font-size: 64px; color: #ffc107;"></i>
+                </div>
+                <h1 class="mt-3">Under Construction</h1>
+                <div class="mt-4 mb-4">
+                    <img src="~/assets/img/under-construction.png" alt="Under Construction"
+                         style="max-width: 300px; margin: 20px auto;" class="img-fluid" />
+                </div>
+                <p class="lead mb-4">We're currently working on this page. Please check back later.</p>
+                <div class="mt-4">
+                    <a href="javascript:history.back()" class="btn btn-primary me-2">
+                        <i class="feather-arrow-left me-1"></i> Go Back
+                    </a>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary">
+                        <i class="feather-home me-1"></i> Go to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>*@
+
+<link href="~/assets/css/UnderConstruction.css" rel="stylesheet" />
+
+<body class="uc-body">
+    <div class="uc-container">
+        <img src="/assets/img/2.png" alt="Website Logo" class="uc-logo">
+
+        <h1 class="uc-title">Under Construction</h1>
+        <p class="uc-message">
+            We're currently working on this page<br>
+            Thank you for your patience
+        </p>
+
+        <div class="uc-buttons">
+            <a href="javascript:history.back()" class="uc-btn">
+                <i class="fas fa-arrow-left"></i> Go Back
+            </a>
+            <a href="/" class="uc-btn uc-primary-btn">
+                <i class="fas fa-home"></i> Home
+            </a>
+        </div>
+    </div>
+
+    <!-- Font Awesome icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</body>

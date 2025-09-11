@@ -1,0 +1,337 @@
+﻿@inject IConfiguration Configuration;
+@inject ServiceCatalogue.Web.Services.IPermissionService PermissionService;
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+    <title>@ViewData["Title"] - ServiceCatalogue</title>
+
+    <!-- Favicon -->
+    <link rel="shortcut icon" href="assets/img/4.png">
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+
+    <!-- Fontawesome CSS -->
+    <link rel="stylesheet" href="assets/plugins/fontawesome/css/fontawesome.min.css">
+    <link rel="stylesheet" href="assets/plugins/fontawesome/css/all.min.css">
+
+    <!-- Feathericon CSS -->
+    <link rel="stylesheet" href="assets/css/feather.css">
+
+    <!-- Select2 CSS-->
+    <link rel="stylesheet" href="assets/plugins/select2/css/select2.min.css">
+
+    <!-- Owl carousel CSS -->
+    <link rel="stylesheet" href="assets/plugins/owl-carousel/owl.carousel.min.css">
+
+    <!-- Daterangepicker CSS -->
+    <link rel="stylesheet" href="assets/plugins/daterangepicker/daterangepicker.css">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="~/assets/css/Site.css" rel="stylesheet" />
+
+    <style>
+        /* Ensure cancel buttons are always visible in modals */
+        .modal .btn-cancel,
+        .modal [data-bs-dismiss="modal"]:not(.close, .close-btn, .btn-close) {
+            display: inline-block !important;
+        }
+
+        /* Fix spacing in modal footer */
+        .modal-footer, .modal .form-group.mb-0 {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* Make sure buttons have proper minimum width */
+        .modal .btn {
+            min-width: 80px;
+        }
+
+        /* View button styling */
+        .btn-view, .btn-info {
+            background-color: #7b7b7b !important;
+            border-color: #7b7b7b !important;
+            color: white !important;
+        }
+
+        /* Hide buttons based on permissions - will be controlled by JS */
+        .permission-controlled {
+            transition: none !important;
+        }
+
+        /* Session warning modal styles */
+        .session-warning-modal .modal-header {
+            background: linear-gradient(45deg, #ffc107, #fd7e14);
+            color: white;
+        }
+        
+        .countdown-display {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #dc3545;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        /* Loading state for permission-controlled elements */
+        .permission-loading {
+            opacity: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body>
+    @{
+        var userTypeId = Context.Session.GetString("UserRole");
+        var userTypeName = Context.Session.GetString("UserTypeName");
+        
+        // Get dynamic user type name if not in session
+        if (string.IsNullOrEmpty(userTypeName) && !string.IsNullOrEmpty(userTypeId))
+        {
+            var userTypes = await PermissionService.GetUserTypesAsync();
+            var currentUserType = userTypes.FirstOrDefault(ut => ut.Id.ToString() == userTypeId);
+            userTypeName = currentUserType?.TypeName ?? "Unknown";
+        }
+    }
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+
+        <!-- Header -->
+        <div class="header">
+            <!-- Logo -->
+            <div class="header-left">
+                <a asp-controller="Home" asp-action="Index" class="logo">
+                    <img src="assets/img/2.png" alt="Logo">
+                </a>
+                <a asp-controller="Home" asp-action="Index" class="logo logo-small">
+                    <img src="assets/img/1.png" alt="Logo" width="30" height="30">
+                </a>
+                <a href="javascript:void(0);" id="toggle_btn">
+                    <i class="feather-chevrons-left"></i>
+                </a>
+            </div>
+
+            <!-- Mobile Menu Toggle -->
+            <a class="mobile_btn" id="mobile_btn">
+                <i class="fas fa-bars"></i>
+            </a>
+
+            <!-- Header Menu -->
+            <ul class="nav nav-tabs user-menu">
+                <!-- Dark Mode Toggle -->
+                <li class="nav-item">
+                    <a href="#" id="dark-mode-toggle" class="dark-mode-toggle">
+                        <i class="feather-sun light-mode"></i><i class="feather-moon dark-mode"></i>
+                    </a>
+                </li>
+
+                <!-- User Menu -->
+                <li class="nav-item dropdown main-drop">
+                    <a href="#" class="dropdown-toggle nav-link" data-bs-toggle="dropdown">
+                        <span class="user-img">
+                            <i class="feather-user-check" style="font-size: 24px; color: #00918e;"></i>
+                            <span class="status online"></span>
+                        </span>
+                    </a>
+                    <div class="dropdown-menu">
+                        <div class="user-header">
+                            <div class="avatar avatar-sm">
+                                <span class="avatar-icon rounded-circle bg-primary">
+                                    <i class="feather-user text-white"></i>
+                                </span>
+                            </div>
+                            <div class="user-text">
+                                <h6>@Context.Session.GetString("EmployeeName")</h6>
+                                <p class="text-muted mb-0">@userTypeName</p>
+                                <meta name="user-role" content="@userTypeId" id="userRoleMeta">
+                                <meta name="user-type-name" content="@userTypeName" id="userTypeNameMeta">
+                                <meta name="user-id" content="@Context.Session.GetString("UserID")" id="userIdMeta">
+                                <meta name="user-name" content="@Context.Session.GetString("EmployeeName")" id="userNameMeta">
+                            </div>
+                        </div>
+                        <hr class="my-0 ms-2 me-2">
+                        <a class="dropdown-item" asp-controller="Auth" asp-action="Logout">
+                            <i class="feather-log-out me-1"></i> Logout
+                        </a>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-inner slimscroll">
+                <div id="sidebar-menu" class="sidebar-menu">
+                    <ul>
+                        <li class="menu-title"><span>Main</span></li>
+                        @await Html.PartialAsync("_SidebarMenuItems")
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page Wrapper -->
+        <div class="page-wrapper">
+            <!-- Dynamic Page Header -->
+            @if (!string.IsNullOrEmpty(ViewData["Title"]?.ToString()))
+            {
+                <div class="page-header">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h3 class="page-title">@ViewData["Title"]</h3>
+                            <ul class="breadcrumb">
+                                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Main</a></li>
+                                <li class="breadcrumb-item active">@ViewData["Title"]</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <div class="content container-fluid">
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+
+    <!-- Session Warning Modal -->
+    <div class="modal fade session-warning-modal" id="sessionWarningModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header session-warning-modal">
+                    <h5 class="modal-title">
+                        <i class="feather-clock me-2"></i>Session About to Expire
+                    </h5>
+                </div>
+                <div class="modal-body text-center">
+                    <div class="mb-3">
+                        <i class="feather-alert-triangle text-warning" style="font-size: 48px;"></i>
+                    </div>
+                    <p class="mb-3">Your session will expire in:</p>
+                    <h3 class="countdown-display mb-3">
+                        <span id="countdownDisplay">--:--</span>
+                    </h3>
+                    <p class="text-muted">Click "Continue Session" to extend your session.</p>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-success" onclick="SessionManager.extendSession()">
+                        <i class="feather-refresh-cw me-1"></i>Continue Session
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="SessionManager.logout()">
+                        <i class="feather-log-out me-1"></i>Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="~/assets/plugins/apexchart/apexcharts.min.js"></script>
+    <script src="assets/js/jquery-3.6.0.min.js"></script>
+    <script src="assets/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/feather.min.js"></script>
+    <script src="assets/plugins/select2/js/select2.min.js"></script>
+    <script src="assets/plugins/slimscroll/jquery.slimscroll.min.js"></script>
+    <script src="assets/plugins/owl-carousel/owl.carousel.min.js"></script>
+    <script src="assets/plugins/apexchart/chart-data.js"></script>
+    <script src="assets/js/moment.min.js"></script>
+    <script src="assets/plugins/daterangepicker/daterangepicker.js"></script>
+    <script src="~/assets/plugins/datatables/jquery.datatables.min.js"></script>
+    <script src="assets/js/script.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <!-- Custom Scripts -->
+    <script src="~/js/appScripts/utility.js" asp-append-version="true"></script>
+    
+    <!-- Fixed Permission System -->
+    <script src="~/js/permission-manager.js" asp-append-version="true"></script>
+
+    <!-- Enhanced initialization script with working permission system -->
+    @* <script>
+        $(document).ready(function() {
+            // Initialize working permission system that uses existing API endpoints
+            console.log('Initializing Permission System...');
+            
+            if (typeof SessionManager !== 'undefined') {
+                SessionManager.init();
+            }
+            
+            // Initialize the fixed dynamic permission system
+            if (typeof DynamicPermissionManager !== 'undefined') {
+                DynamicPermissionManager.init();
+            }
+            
+            // Show any login messages
+            const loginMessage = sessionStorage.getItem('loginMessage');
+            if (loginMessage && typeof SessionManager !== 'undefined' && SessionManager.showNotification) {
+                SessionManager.showNotification(loginMessage, 'info');
+                sessionStorage.removeItem('loginMessage');
+            }
+            
+            // For debugging - log user info
+            const userRole = document.getElementById('userRoleMeta')?.content;
+            const userTypeName = document.getElementById('userTypeNameMeta')?.content;
+            const userId = document.getElementById('userIdMeta')?.content;
+            console.log('Current user role:', userRole, 'User type name:', userTypeName, 'User ID:', userId);
+            console.log('User info loaded:', {
+                userId: parseInt(userId) || 0,
+                userName: document.getElementById('userNameMeta')?.content,
+                userTypeId: parseInt(userRole),
+                userTypeName: userTypeName
+            });
+        });
+    </script> *@
+
+    @* with CRUD secured API  *@
+    <!-- Enhanced initialization script -->
+    <script>
+        $(document).ready(function() {
+            console.log('Initializing Permission System...');
+
+            if (typeof SessionManager !== 'undefined') {
+                SessionManager.init();
+            }
+
+            // Initialize the new permission system (auto-initializes)
+            if (typeof PermissionManager !== 'undefined') {
+                // PermissionManager auto-initializes, but we can wait for it
+                const checkInit = setInterval(() => {
+                    if (PermissionManager.isInitialized) {
+                        console.log('PermissionManager ready!');
+                        console.log('Available user types:', Array.from(PermissionManager.userTypes.entries()));
+                        console.log('Available pages:', Array.from(PermissionManager.pageMapping.entries()));
+                        clearInterval(checkInit);
+                    }
+                }, 100);
+            }
+
+            // Show any login messages
+            const loginMessage = sessionStorage.getItem('loginMessage');
+            if (loginMessage && typeof SessionManager !== 'undefined' && SessionManager.showNotification) {
+                SessionManager.showNotification(loginMessage, 'info');
+                sessionStorage.removeItem('loginMessage');
+            }
+
+            // For debugging - log user info
+            const userRole = document.getElementById('userRoleMeta')?.content;
+            const userTypeName = document.getElementById('userTypeNameMeta')?.content;
+            const userId = document.getElementById('userIdMeta')?.content;
+            console.log('User info loaded:', {
+                userId: parseInt(userId) || 0,
+                userName: document.getElementById('userNameMeta')?.content,
+                userTypeId: parseInt(userRole),
+                userTypeName: userTypeName
+            });
+        });
+    </script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

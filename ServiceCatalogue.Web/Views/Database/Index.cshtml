@@ -1,0 +1,211 @@
+﻿@model ServiceCatalogue.Web.Models.Dtos.Database.DatabaseVM
+
+@{
+    ViewData["Title"] = "Databases";
+}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-table">
+            <div class="card-header">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center">
+                            <div class="me-2">
+                                <select class="displayCount form-select form-control-sm">
+                                    <option value="15" selected>15</option>
+                                    <option value="30">30</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                </select>
+                            </div>
+                            <div class="me-2">
+                                <button type="button" class="btn btn-outline-primary btn-md rounded" id="searchToggleBtn" title="Toggle Search Panel">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                            <div id="tableSearch" class="me-2">
+                                <!-- Table search will be injected by JS -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex justify-content-end">
+                            <div class="doc-badge me-3">Total Databases <span class="ms-1">0</span></div>
+                            <a href="#" data-bs-toggle="modal" data-bs-target="#adddatabase"
+                               class="btn btn-primary btn-add">
+                                <i class="feather-plus-square me-1"></i> Add New
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="tabledisplaydata">
+                    <!-- Table data will be loaded via JS -->
+                </div>
+            </div>
+            <div class="card-footer">
+                <div class="row">
+                    <div class="col-sm-12 col-md-5">
+                        <div id="tablepaginationinfo" class="dataTables_info">
+                            <div class="text-nowrap">
+                                Page <span id="pagenumber">1</span> of <span id="totalPagenumber">1</span>
+                                <input type="hidden" id="hfPagenumber" value="1">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 col-md-7">
+                        <div id="tablepagination" class="dataTables_paginate paging_simple_numbers">
+                            <div class="pagination">
+                                <button class="btn btn-sm btn-outline-primary me-1" id="btnPrevious" disabled>Previous</button>
+                                <div class="d-flex align-items-center mx-1">
+                                    <div class="input-group">
+                                        <input type="number" class="form-control form-control-sm" id="moveTo" min="1" style="width: 60px;">
+                                        <button class="btn btn-sm btn-primary" id="btnMoveTo" disabled>Go</button>
+                                    </div>
+                                </div>
+                                <button class="btn btn-sm btn-outline-primary ms-1" id="btnNext" disabled>Next</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Database Modal -->
+<div class="modal custom-modal fade" id="adddatabase" role="dialog">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <div class="form-header modal-header-title text-start mb-0">
+                    <h3 class="mb-0">Add Database</h3>
+                </div>
+                <button type="button" class="close-btn" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="feather-x-circle"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-lg-12 col-md-12">
+                        <form id="addDatabaseForm">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Database Name</label>
+                                        <input type="text" class="form-control" id="txtDbName" placeholder="Enter Database Name">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+
+                                        @* working  *@
+                                        @* <label asp-for="SelectedServerId"></label>
+                                        <select asp-for="SelectedServerId" asp-items="Model.ServerOptions" class="form-control select2">
+                                            <option value="">-- Select Server --</option>
+                                        </select>
+                                        <span asp-validation-for="SelectedServerId" class="text-danger"></span>*@
+
+                                        @* test to correct style *@
+                                        <label>Server <span class="text-danger">*</span></label>
+                                        <select class="form-control" id="SelectedServerId">
+                                            @* <option value="-1">Select Server</option> *@
+                                            @foreach (var server in Model.ServerOptions)
+                                            {
+                                                <option value="@server.Value">@server.Text</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Database Type</label>
+                                        <select class="form-control" id="DbTypeId">
+                                            @* <option value="-1">-- Select Database Type --</option> *@
+                                            <option value="1">Oracle</option>
+                                            <option value="0">SQL Server</option>
+                                            <!-- Options will be loaded via JS -->
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Status</label>
+                                        <select class="form-control" id="IsActive">
+                                            @* <option value="-1">-- Select Status --</option> *@
+                                            <option value="1">Active</option>
+                                            <option value="0">Inactive</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Need to Move to RAC</label>
+                                        <select class="form-control" id="DbNeedToMoveToRac">
+                                            @* <option value="-1">-- Select RAC --</option> *@
+                                            <option value="1">YES</option>
+                                            <option value="0">NO</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Moved to RAC</label>
+                                        <select class="form-control" id="DbMovedToRac">
+                                            @* <option value="-1">-- Select Moved RAC --</option> *@
+                                            <option value="1">YES</option>
+                                            <option value="0">NO</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <textarea class="form-control" id="txtDbDesc" placeholder="Enter Description" rows="3"></textarea>
+                            </div>
+                            <div class="form-group mb-0">
+                                <div class="d-flex justify-content-center gap-2">
+                                    <button type="button" class="btn btn-danger btn-cancel" data-bs-dismiss="modal">
+                                        <i class="feather-x"></i> Cancel
+                                    </button>
+                                    <button type="submit" class="btn btn-primary" id="btnSave">
+                                        <i class="feather-save"></i><span> Save</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End Add Database Modal -->
+<!-- Info Modal -->
+<div class="modal custom-modal fade" id="infoModal" role="dialog">
+    <div class="modal-dialog modal-dialog-centered modal-md">
+        <div class="modal-content">
+            <div class="modal-header border-0 justify-content-center pb-0">
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="feather-x-circle"></i>
+                </button>
+            </div>
+            <div class="modal-body delete-wrap text-center">
+                <!-- Content will be dynamically filled -->
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End Info Modal -->
+@section Scripts {
+    <script>
+        var serverNames = @Html.Raw(Json.Serialize(Model.ServerOptions.ToDictionary(s => s.Value, s => s.Text)));
+    </script>
+    <script src="~/js/appscripts/database/database.js" asp-append-version="true"></script>
+    
+}
